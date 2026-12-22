@@ -1,4 +1,4 @@
-<div class="artwork"><slot /></div>
+<div class="ink-artwork"><slot /></div>
 
 <script>
   // A complete illustration is the default for still images, reduced motion and no JS.
@@ -9,10 +9,10 @@
         else if (!entry.isIntersecting) entry.target.removeAttribute('data-play');
       }
     }, { threshold: [0, 0.25] });
-    for (const art of document.querySelectorAll('.artwork:has([data-animated])')) inView.observe(art);
+    for (const art of document.querySelectorAll('.ink-artwork:has([data-animated])')) inView.observe(art);
   }
 </script>
 
 <style>
-  .artwork { color: var(--ink); }
+  .ink-artwork { color: var(--ink-spot, currentColor); }
 </style>

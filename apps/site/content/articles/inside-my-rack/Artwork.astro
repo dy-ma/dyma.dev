@@ -5,7 +5,7 @@ import detail from './rack.png?url';
 <div class="detail">
   <img src={detail} alt="Patch cables and the Beryl 7 in the rack." width="900" height="600" loading="lazy" decoding="async" />
   <svg viewBox="0 0 560 400" fill="none" aria-hidden="true">
-    <g stroke="var(--color-accent)" stroke-linecap="round" stroke-width="3.5">
+    <g stroke="var(--ink-accent)" stroke-linecap="round" stroke-width="3.5">
       <path d="M240 60C130 1 24 47 58 111S266 200 299 143Q323 91 206 47" />
       <path d="M282 77Q334 24 394 41M292 57L280 79 305 76" />
     </g>
@@ -17,5 +17,5 @@ import detail from './rack.png?url';
   img { width: 100%; }
   :global(html:not([data-theme='dark'])) .detail { mix-blend-mode: multiply; }
   svg { width: 100%; position: absolute; inset: 0; }
-  text { font: 600 36px 'Caveat Variable', cursive; fill: var(--color-accent); }
+  text { font: 600 36px var(--ink-hand); fill: var(--ink-accent); }
 </style>

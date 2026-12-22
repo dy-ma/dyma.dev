@@ -1,6 +1,6 @@
 ---
 import { hardware } from '../../content/articles/inside-my-rack/hardware';
-import Icon from './Icon.astro';
+import Icon from '@/ink/Icon.astro';
 import RackViewer from './RackViewer.astro';
 
 interface Props {
@@ -11,9 +11,9 @@ const [first, last] = headline.split(/ (?=\S+ \S+$)/);
 const number = (i: number) => String(i).padStart(2, '0');
 ---
 
-<main class="tour shell" data-ink="orange">
+<main class="tour ink-shell" data-ink="orange">
   <header>
-    <a class="back label" href="/#work"><Icon name="left" size={16} /> All projects</a>
+    <a class="back ink-label" href="/#work"><Icon name="left" size={16} /> All projects</a>
     <h1>{first}{last && <> <em>{last}</em></>}</h1>
     <div class="intro"><slot /></div>
   </header>
@@ -47,7 +47,7 @@ const number = (i: number) => String(i).padStart(2, '0');
         <summary>
           <span class="number">{pin ? number(i) : <Icon name="cube" size={16} />}</span>
           <span class="device">{name}</span>
-          <span class="role label">{role}</span>
+          <span class="role ink-label">{role}</span>
           <span class="sign" aria-hidden="true"></span>
         </summary>
         <p>{note}{url && <a href={url} target="_blank" rel="noreferrer">Rack specifications <Icon name="external" size={14} /></a>}</p>
@@ -109,21 +109,21 @@ const number = (i: number) => String(i).padStart(2, '0');
     grid-template-rows: auto 1fr;
     column-gap: 4%;
     padding-block: clamp(20px, 3vw, 50px) 80px;
-    border-top: 1px solid var(--color-ink);
+    border-top: 1px solid var(--ink-text);
     align-items: start;
   }
   header { grid-area: intro; }
   .back { display: inline-flex; align-items: center; gap: 10px; padding-block: 6px; }
   .back:hover { text-decoration: underline; text-underline-offset: 4px; }
   h1 {
-    font: 500 clamp(58px, 6.8vw, 95px)/.91 var(--font-serif);
+    font: 500 clamp(58px, 6.8vw, 95px)/.91 var(--ink-serif);
     letter-spacing: -.056em;
     margin: clamp(22px, 2.5vw, 42px) 0 25px -.035em;
   }
   h1 em { display: block; }
   .intro {
     max-width: 34ch;
-    font: 500 clamp(21px, 1.8vw, 25px)/1.19 var(--font-serif);
+    font: 500 clamp(21px, 1.8vw, 25px)/1.19 var(--ink-serif);
     letter-spacing: -.022em;
     text-wrap: pretty;
   }
@@ -140,11 +140,11 @@ const number = (i: number) => String(i).padStart(2, '0');
   .plate :global(.rotated) .pin:not(.rear),
   .plate :global(.rack:not(.rear-visible)) .pin.rear { display: none; }
   .pins circle {
-    stroke: var(--color-paper); stroke-width: 3.5;
-    fill: var(--color-ink); paint-order: stroke;
+    stroke: var(--ink-paper); stroke-width: 3.5;
+    fill: var(--ink-text); paint-order: stroke;
   }
   .pins svg { width: 100%; overflow: visible; }
-  .pins path { stroke: var(--color-ink); stroke-width: 1.5; filter: drop-shadow(0 0 1px var(--color-paper)); }
+  .pins path { stroke: var(--ink-text); stroke-width: 1.5; filter: drop-shadow(0 0 1px var(--ink-paper)); }
   .pins a {
     position: absolute;
     z-index: 1;
@@ -163,17 +163,17 @@ const number = (i: number) => String(i).padStart(2, '0');
     border-radius: 50%;
     width: clamp(30px, 2.8vw, 38px);
     aspect-ratio: 1;
-    background: var(--color-paper);
-    font: 500 clamp(11px, 1vw, 14px) var(--font-mono);
+    background: var(--ink-paper);
+    font: 500 clamp(11px, 1vw, 14px) var(--ink-mono);
   }
   .pins .linked span, .pins a:hover span {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    border-color: var(--color-ink);
+    background: var(--ink-text);
+    color: var(--ink-paper);
+    border-color: var(--ink-text);
   }
   .pins .linked + svg path { stroke-width: 3; }
   .catalog { grid-area: list; margin-top: 32px; border-top: 1px solid; }
-  details { border-bottom: 1px solid var(--color-rule); scroll-margin-top: 16px; }
+  details { border-bottom: 1px solid var(--ink-rule); scroll-margin-top: 16px; }
   summary {
     list-style: none;
     display: flex;
@@ -184,9 +184,9 @@ const number = (i: number) => String(i).padStart(2, '0');
   }
   summary:focus-visible { outline-offset: -2px; }
   summary::-webkit-details-marker { display: none; }
-  .number { width: 16px; font: 500 13px var(--font-mono); color: var(--ink); }
-  .device { font: 500 clamp(24px, 2.26vw, 32px)/1.05 var(--font-serif); letter-spacing: -.035em; }
-  .role { margin-left: auto; color: var(--color-faded); font-size: 10px; }
+  .number { width: 16px; font: 500 13px var(--ink-mono); color: var(--ink-spot); }
+  .device { font: 500 clamp(24px, 2.26vw, 32px)/1.05 var(--ink-serif); letter-spacing: -.035em; }
+  .role { margin-left: auto; color: var(--ink-faded); font-size: 10px; }
   .sign { width: 14px; height: 14px; position: relative; margin-right: 4px; }
   .sign::before, .sign::after {
     content: ''; position: absolute;
@@ -194,7 +194,7 @@ const number = (i: number) => String(i).padStart(2, '0');
   }
   .sign::after { transform: rotate(90deg); }
   [open] .sign::after { display: none; }
-  .linked .device, [open] .device, summary:hover .device { color: var(--ink); }
+  .linked .device, [open] .device, summary:hover .device { color: var(--ink-spot); }
   details p {
     margin: 0 16px 22px 32px;
     font-size: clamp(15px, 1.15vw, 17px);
@@ -208,7 +208,7 @@ const number = (i: number) => String(i).padStart(2, '0');
     gap: 6px;
     width: fit-content;
     margin-top: 12px;
-    font: 450 12px var(--font-mono);
+    font: 450 12px var(--ink-mono);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -225,7 +225,7 @@ const number = (i: number) => String(i).padStart(2, '0');
       top: 0;
       width: 100%;
       z-index: 1;
-      background: var(--color-paper);
+      background: var(--ink-paper);
     }
     .plate :global(.standalone) { width: min(100%, 43svh); margin-inline: auto; }
     h1 { margin-block: 16px; font-size: clamp(47px, 11.5vw, 70px); }

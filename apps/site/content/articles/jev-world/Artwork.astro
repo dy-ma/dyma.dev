@@ -24,7 +24,7 @@ for (const [y, row] of grid.split('\n').entries()) {
     <ellipse cx="280" cy="200" rx="254" ry="53" />
     <circle cx="506" cy="176" r="5.5" fill="currentColor" />
     <g transform="translate(110 30)">
-      <circle cx="170" cy="170" r="170" fill="var(--color-paper)" />
+      <circle cx="170" cy="170" r="170" fill="var(--ink-paper)" />
       <circle cx="170" cy="170" r="170" fill="url(#ocean)" opacity=".6" />
       <g stroke-linecap="round" stroke-width="3.75">
         {steps.map((d, i) => <path class="batch" d={d} style={`--wait:${i * 52}ms`} />)}
@@ -35,7 +35,7 @@ for (const [y, row] of grid.split('\n').entries()) {
         <path d="M0 170H340M170 0V340M30 74Q170 125 310 74M30 266Q170 317 310 266" />
       </g>
     </g>
-    <path d="M26 200a254 53 0 0 0 508 0" stroke="var(--color-paper)" stroke-width="4" />
+    <path d="M26 200a254 53 0 0 0 508 0" stroke="var(--ink-paper)" stroke-width="4" />
     <path d="M26 200a254 53 0 0 0 508 0" />
   </g>
   <use href="#star" x="78" y="97" />

@@ -14,4 +14,4 @@ const frame = execFileSync('ffmpeg', [
   '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-',
 ], { maxBuffer: 4 * 1024 * 1024 });
 await sharp(frame).webp({ quality: 86 }).toFile(`${videos}/visualizer.webp`);
-await sharp(`${videos}/hero.png`).resize(1200).webp({ quality: 86 }).toFile(`${videos}/hero.webp`);
+await sharp('assets/images/jev-world-hero.png').resize(1200).webp({ quality: 86 }).toFile(`${videos}/hero.webp`);

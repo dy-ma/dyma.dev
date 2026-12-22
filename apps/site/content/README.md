@@ -16,16 +16,16 @@ content/articles/
 The directory name becomes the URL slug. Astro validates the frontmatter as a
 typed content collection, and invalid records fail the build.
 
-Required frontmatter:
+The following fields are required.
 
 - `headline`, `project`, `date`, and `summary`
-- `published`: `true` to include the article in listings, `false` to keep it
+- Set `published` to `true` to include the article in listings or `false` to keep it
   unlisted while leaving its direct URL available for previews
 
 Published articles appear in the sitemap and plain-text project index at
 `/llms.txt`, and newest first under “Things I’ve made”. Unlisted articles
-keep their `noindex` directive and stay out of both indexes. Each entry
-uses its summary as the introduction. A minimal entry works with just text.
+keep their `noindex` directive and stay out of both indexes. A minimal entry
+works with just text.
 
 ```yaml
 ---
@@ -37,10 +37,17 @@ published: true
 ---
 ```
 
-Write the article below the second `---`. Optional `ink` values are `orange`
-(default), `green`, and `blue`. The `action` field customizes the default “Read
-the story” label. To add a second action, set `featured: true` on one of the
-project links below.
+Write the article below the second `---`. The [schema](../src/content.config.ts)
+validates the fields. The home page uses the summary as the introduction.
+The article page starts with the Markdown body.
+
+## INK stories
+
+The [INK guide](../src/ink/README.md) shows how the type, drawings and spot
+colors work together. Choose one `ink` for the project label, illustration and
+headline hover. The options are `orange` (default), `green` and `blue`. The
+`action` field changes the default “Read the story” cue. Set `featured: true`
+on one project link to add a separate action. The first featured link wins.
 
 The homepage and article header use the article image by default. For a custom
 illustration, put an `Artwork.astro` component beside `index.md`. It takes the
@@ -49,12 +56,20 @@ place of the image in both locations and inherits the selected ink as
 For motion, set `data-animated` on the illustration and scope CSS animations
 under `:global([data-play])`. The wrapper gets that attribute on entering the
 viewport, except when the reader prefers reduced motion. The default state
-should show the finished illustration.
+should show the finished illustration. Wrap animation rules in
+`@media (prefers-reduced-motion: no-preference)`.
+
+See [Sketchpad Live](articles/sketchpad-live/Artwork.astro) for hand-drawn
+strokes and [Jev World](articles/jev-world/Artwork.astro) for a data-driven
+dot pattern. Both use a 560 × 400 viewBox. Keep project-specific assets
+beside the entry and give SVG definition IDs unique names across the page.
 
 The rack entry uses `explorer: homelab` to open the interactive tour. Its
 Markdown body introduces the rack. The adjacent `hardware.ts` file holds the
 component names, notes, diagram positions, and model part codes. The notes
 use native disclosure elements so they work without JavaScript or WebGL.
+
+## Images and links
 
 An optional hero image uses `image` and `imageAlt`; `imageCaption` is optional.
 Astro reads the dimensions from the source file and generates responsive image

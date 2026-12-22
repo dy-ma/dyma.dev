@@ -1,0 +1,15 @@
+/* Optional Tailwind v4 entry. Load after Tailwind in the host stylesheet. */
+@import './tokens.css';
+
+@theme inline {
+  --color-paper: var(--ink-paper);
+  --color-ink: var(--ink-text);
+  --color-faded: var(--ink-faded);
+  --color-rule: var(--ink-rule);
+  --color-accent: var(--ink-accent);
+  --font-serif: var(--ink-serif);
+  --font-sans: var(--ink-sans);
+  --font-mono: var(--ink-mono);
+  --font-hand: var(--ink-hand);
+  --color-spot: var(--ink-spot, var(--ink-text));
+}

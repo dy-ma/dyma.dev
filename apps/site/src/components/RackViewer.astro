@@ -1,5 +1,5 @@
 ---
-import Icon from './Icon.astro';
+import Icon from '@/ink/Icon.astro';
 
 interface Props {
   standalone?: boolean;
@@ -11,7 +11,7 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
 
 ---
 <!-- A tiled dot screen modulates the luminance of both the still and the live canvas. -->
-<svg width="0" height="0" class="absolute" aria-hidden="true">
+<svg width="0" height="0" class="print-filter" aria-hidden="true">
   <filter id="newsprint" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
     <feColorMatrix type="saturate" values="0" result="mono" />
     <feImage width="4" height="4" x="0" y="0" result="dot"
@@ -55,7 +55,7 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
           </svg></a>}
       </div>
       {standalone && <button class="overview"><Icon name="left" size={20} />Full rack</button>}
-      <div class="hint label" hidden>
+      <div class="hint ink-label" hidden>
         <Icon name="rotate" size={23} />
         <span aria-live="polite">Drag to rotate</span>
       </div>
@@ -394,6 +394,7 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
 </script>
 
 <style>
+  .print-filter { position: absolute; }
   .rack-slot {
     position: absolute;
     width: 59%;
@@ -407,10 +408,10 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     aspect-ratio: 1;
     top: 2%;
     right: 20%;
-    background: var(--color-accent);
+    background: var(--ink-accent);
     border-radius: 50%;
   }
-  .cord { position: absolute; width: 100%; color: var(--color-accent); overflow: visible; }
+  .cord { position: absolute; width: 100%; color: var(--ink-accent); overflow: visible; }
   .rack, .field { height: 100%; position: relative; }
   .field { display: grid; place-items: center; container-type: size; }
   .model {
@@ -427,12 +428,12 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
   .tools { position: absolute; bottom: 8%; left: 4%; display: flex; align-items: center; }
   .expand {
     display: flex; align-items: center; gap: 5px; position: relative;
-    font: 500 clamp(22px, 2.05vw, 32px)/1 'Caveat Variable', cursive;
+    font: 500 clamp(22px, 2.05vw, 32px)/1 var(--ink-hand);
     transform: rotate(-8deg); padding: 8px;
   }
   .expand:hover { text-decoration: underline; text-underline-offset: .1em; }
   .arrow { position: absolute; width: 42%; left: 95%; bottom: 14%; pointer-events: none; }
-  [hidden], .static .reset, .static .hint :global(svg), .rack:not(.rotated, .isolated) .reset { display: none; }
+  .static .reset, .static .hint :global(svg), .rack:not(.rotated, .isolated) .reset { display: none; }
   .rack-slot .reset { position: absolute; right: 100%; padding: 10px; }
   .hint { display: flex; align-items: center; gap: 6px; pointer-events: none; position: absolute; bottom: 0; }
   .rack-slot .static .hint { font-size: 9px; }
@@ -446,7 +447,7 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     position: absolute;
     top: 8%;
     left: 16%;
-    background: var(--color-accent);
+    background: var(--ink-accent);
     border-radius: 50%;
     transform: translateX(calc(65% * var(--pull, 0))) scale(calc(1 - var(--pull, 0)));
     pointer-events: none;
@@ -457,7 +458,7 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
   .standalone .static .model { touch-action: auto; }
   .standalone .rack { padding-bottom: 46px; }
   .standalone .hint, .standalone .tools {
-    top: 100%; bottom: auto; height: 46px; gap: 8px; font: 450 12px var(--font-mono);
+    top: 100%; bottom: auto; height: 46px; gap: 8px; font: 450 12px var(--ink-mono);
     text-transform: none; letter-spacing: -.02em;
   }
   .standalone .hint { left: 4%; }
@@ -475,8 +476,8 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     z-index: 2;
     min-height: 44px;
     padding-inline: 8px;
-    font: 500 13px var(--font-mono);
-    background: var(--color-paper);
+    font: 500 13px var(--ink-mono);
+    background: var(--ink-paper);
   }
   .standalone .overview:hover { text-decoration: underline; text-underline-offset: 4px; }
   @container (width < 480px) {
@@ -490,8 +491,8 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     display: none;
     position: absolute;
     top: 4%;
-    color: var(--ink);
-    font: 500 clamp(25px, 5cqw, 38px)/1 'Caveat Variable', cursive;
+    color: var(--ink-spot);
+    font: 500 clamp(25px, 5cqw, 38px)/1 var(--ink-hand);
     transform: rotate(-5deg);
     pointer-events: none;
   }

@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro';
+import { defaultAction, defaultInk, type inks } from './options';
+
+interface Props {
+  label: string;
+  headline: string;
+  href: string;
+  summary: string;
+  action?: string;
+  ink?: (typeof inks)[number];
+  featured?: { href: string; label: string };
+}
+
+const {
+  label,
+  headline,
+  href,
+  summary,
+  action = defaultAction,
+  ink = defaultInk,
+  featured,
+} = Astro.props;
+---
+
+<article class="story" data-ink={ink}>
+  <slot />
+  <div class="copy">
+    <p class="ink-label">{label}</p>
+    <h3><a href={href}>{headline}</a></h3>
+    <p class="summary">{summary}</p>
+    <div class="actions">
+      <span>{action}<Icon name="right" size={18} /></span>
+      {featured && (
+        <a href={featured.href} target="_blank" rel="noreferrer">
+          {featured.label}<Icon name="external" size={15} />
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6%;
+    position: relative;
+    padding-block: clamp(36px, 4vw, 60px);
+    border-top: 1px solid var(--ink-rule);
+  }
+  :global(li:nth-child(even)) .story > :global(.ink-artwork) { grid-area: 1 / 2; }
+  .story > :global(.ink-artwork > img) { width: 100%; }
+  :global(html:not([data-theme='dark'])) .story > :global(.ink-artwork > img) { mix-blend-mode: multiply; }
+  .copy:only-child { grid-column: 1 / -1; }
+  .ink-label { color: var(--ink-spot); display: flex; align-items: center; gap: 12px; }
+  .ink-label::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+  h3 {
+    margin-block: 20px 18px;
+    font: 500 clamp(40px, 4.75vw, 72px)/.98 var(--ink-serif);
+    letter-spacing: -.055em;
+    text-wrap: balance;
+  }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3 a:hover { color: var(--ink-spot); }
+  .summary {
+    font: 500 clamp(21px, 1.8vw, 27px)/1.22 var(--ink-serif);
+    letter-spacing: -.023em;
+    text-wrap: pretty;
+    max-width: 31ch;
+  }
+  .actions, .actions > * { display: flex; align-items: center; }
+  .actions { flex-wrap: wrap; gap: 0 28px; margin-top: 16px; font: 450 13px var(--ink-mono); }
+  .actions > * { gap: 8px; padding-block: 12px; }
+  .actions a { position: relative; }
+  .actions a:hover, .story:has(h3 a:hover) .actions span { text-decoration: underline; text-underline-offset: 4px; }
+  @media (width <= 700px) {
+    .story { grid-template-columns: 1fr; gap: 22px; padding-block: 30px; }
+    :global(li:nth-child(even)) .story > :global(.ink-artwork) { grid-area: auto; }
+    .story > :global(.ink-artwork) { width: min(100%, 420px); justify-self: center; }
+    h3 { margin-block: 14px; font-size: clamp(42px, 10vw, 55px); }
+    .actions { margin-top: 10px; gap: 0 17px; font-size: 12px; }
+  }
+</style>
