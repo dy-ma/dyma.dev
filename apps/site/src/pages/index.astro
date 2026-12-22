@@ -1,6 +1,6 @@
 ---
 import ProjectStory from '@/components/ProjectStory.astro';
-import Icon from '@/components/Icon.astro';
+import Icon from '@/ink/Icon.astro';
 import RackViewer from '@/components/RackViewer.astro';
 import SiteLayout from '@/layouts/SiteLayout.astro';
 import { links } from '@/lib/profile';
@@ -10,7 +10,7 @@ export const prerender = true;
 const articles = await getPublishedArticles();
 ---
 <SiteLayout>
-  <main class="shell">
+  <main class="ink-shell">
     <section class="hero" aria-labelledby="intro">
       <h1 id="intro">Hello, I’m <em>Dylan.</em></h1>
       <RackViewer />
@@ -21,14 +21,14 @@ const articles = await getPublishedArticles();
     </section>
 
     <section id="work" aria-labelledby="work-title">
-      <h2 id="work-title">Things I’ve made</h2>
-      <ol class="stories">
+      <h2 class="ink-title" id="work-title">Things I’ve made</h2>
+      <ol>
         {articles.map((article) => <li><ProjectStory article={article} /></li>)}
       </ol>
     </section>
 
     <section id="about" aria-labelledby="about-title">
-      <h2 id="about-title">About</h2>
+      <h2 class="ink-title" id="about-title">About</h2>
       <div>
         <p>
           At Aina, my work touches deployment, storage, databases, observability, and distributed systems.
@@ -41,7 +41,7 @@ const articles = await getPublishedArticles();
           I also build practical effects and interactive Halloween props. This involves hobby electronics,
           PCB design, and regularly discovering that I am not very good at any of it. I keep doing it anyway.
         </p>
-        <nav class="social" aria-label="Contact links">
+        <nav class="social ink-meta" aria-label="Contact links">
           {links.map(({href, label}) => (
             <a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
               {label}<Icon name="external" size={15} />

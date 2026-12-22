@@ -1,0 +1,219 @@
+@import './tokens.css';
+
+/* Global defaults for a full INK page. Import tokens.css alone in existing UIs. */
+*, ::before, ::after {
+  box-sizing: border-box;
+}
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, pre, ul, ol {
+  margin: 0;
+}
+h1, h2, h3, h4, h5, h6 {
+  font: inherit;
+}
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+img, svg, video, canvas {
+  display: block;
+  vertical-align: middle;
+}
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+code, pre, kbd, samp {
+  font-family: var(--ink-mono);
+  font-size: 1em;
+}
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  color: var(--ink-text);
+  background: var(--ink-paper);
+  font-family: var(--ink-sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  position: relative;
+}
+body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./stock.svg');
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.115;
+  z-index: 3;
+}
+[data-theme='dark'] body::after {
+  mix-blend-mode: soft-light;
+  opacity: 0.27;
+}
+::selection {
+  background: var(--ink-accent);
+  color: #111;
+}
+:focus-visible {
+  outline: 2px solid var(--ink-accent);
+  outline-offset: 4px;
+}
+
+.ink-shell {
+  width: min(86%, 1200px);
+  margin-inline: auto;
+}
+@media (width <= 1000px) {
+  .ink-shell {
+    width: 90%;
+  }
+}
+@media (width <= 700px) {
+  .ink-shell {
+    width: calc(100% - 40px);
+  }
+}
+
+:where(.ink-meta),
+.ink-label {
+  font: 450 13px/1.4 var(--ink-mono);
+  letter-spacing: -0.02em;
+}
+.ink-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.ink-title,
+.ink-prose h2 {
+  font: italic 500 clamp(46px, 5.1vw, 76px)/1 var(--ink-serif);
+  letter-spacing: -0.061em;
+}
+
+.ink-prose {
+  margin: 60px auto 0;
+  max-width: 680px;
+  font-size: clamp(18px, 1.5vw, 20px);
+  line-height: 1.6;
+  letter-spacing: -0.014em;
+  overflow-wrap: anywhere;
+}
+.ink-prose p {
+  margin-block: 1.2em;
+}
+.ink-prose h2 {
+  margin-top: 1.75em;
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.045em;
+}
+.ink-prose blockquote {
+  margin-block: 2em;
+  padding-left: 1.2em;
+  border-left: 3px solid var(--ink-accent);
+}
+.ink-prose code {
+  font-size: 0.85em;
+}
+.ink-prose pre {
+  overflow: auto;
+  padding: 1em;
+}
+.ink-prose ul,
+.ink-prose ol {
+  list-style: revert;
+  padding-left: 1.25em;
+}
+
+.ink-prose a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 0.055em;
+  text-underline-offset: 0.14em;
+}
+
+.ink-prose a[target='_blank']::after {
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-left: 0.2em;
+  background-color: currentColor;
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  vertical-align: -0.03em;
+}
+
+.ink-prose a:hover {
+  background: var(--ink-text);
+  color: var(--ink-paper);
+  text-decoration: none;
+}
+
+.ink-prose a:focus-visible {
+  outline: 2px solid var(--ink-text);
+  outline-offset: 4px;
+}
+
+.ink-prose .article-media {
+  margin: 1.8em auto 2.2em;
+}
+
+.ink-prose .article-media--narrow {
+  max-width: 460px;
+}
+
+.ink-prose .article-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #111;
+}
+
+.ink-prose .article-media figcaption {
+  margin-top: 0.5em;
+  font-size: 0.75em;
+  font-style: italic;
+  text-align: center;
+}
+
+.ink-prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.5em auto;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.72em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ink-prose th,
+.ink-prose td {
+  padding: 0.5em 0.65em;
+  border-bottom: 1px solid var(--ink-rule);
+  text-align: right;
+}
+
+.ink-prose th:first-child,
+.ink-prose td:first-child {
+  text-align: left;
+}

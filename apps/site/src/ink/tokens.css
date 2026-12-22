@@ -1,0 +1,28 @@
+/* The page sets the palette. A story can choose its own spot ink. */
+:root {
+  --ink-hand: 'Caveat Variable', cursive;
+  --ink-sans: 'Geist Variable', Arial, sans-serif;
+  --ink-mono: 'Geist Mono Variable', monospace;
+  --ink-serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --ink-paper: #f5f1e6;
+  --ink-text: #191712;
+  --ink-faded: #5b584e;
+  --ink-rule: #b8b4a8;
+  --ink-accent: #ff3e14;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ink-paper: #191813;
+  --ink-text: #f4f0df;
+  --ink-faded: #b6b2a4;
+  --ink-rule: #504e45;
+  --ink-accent: #ff5429;
+}
+
+[data-ink='orange'] { --ink-spot: #cb3513; }
+[data-ink='green'] { --ink-spot: #00694c; }
+[data-ink='blue'] { --ink-spot: #203cc9; }
+[data-theme='dark'] [data-ink='orange'] { --ink-spot: #ff6842; }
+[data-theme='dark'] [data-ink='green'] { --ink-spot: #7ed5ac; }
+[data-theme='dark'] [data-ink='blue'] { --ink-spot: #91a8ff; }

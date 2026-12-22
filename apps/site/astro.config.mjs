@@ -1,6 +1,5 @@
 import { satteri } from '@astrojs/markdown-satteri';
 import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { hastExternalLinks } from './src/lib/hast-external-links';
 
@@ -17,7 +16,6 @@ export default defineConfig({
   },
   session: false,
   vite: {
-    plugins: [tailwindcss()],
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,

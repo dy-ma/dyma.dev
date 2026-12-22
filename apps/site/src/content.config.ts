@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { defaultAction, defaultInk, inks, linkIcons } from './ink/options';
 
 const articles = defineCollection({
   loader: glob({
@@ -15,8 +16,8 @@ const articles = defineCollection({
       date: z.coerce.date(),
       summary: z.string().min(1),
       published: z.boolean(),
-      action: z.string().min(1).default('Read the story'),
-      ink: z.enum(['orange', 'green', 'blue']).default('orange'),
+      action: z.string().min(1).default(defaultAction),
+      ink: z.enum(inks).default(defaultInk),
       explorer: z.literal('homelab').optional(),
       image: image().optional(),
       imageAlt: z.string().optional(),
@@ -27,7 +28,7 @@ const articles = defineCollection({
             label: z.string().min(1),
             href: z.url(),
             featured: z.boolean().optional(),
-            icon: z.enum(['github', 'x', 'website']).optional(),
+            icon: z.enum(linkIcons).optional(),
           }),
         )
         .max(4)

@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '@/styles.css';
-import Icon from '@/components/Icon.astro';
+import Icon from '@/ink/Icon.astro';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 
@@ -70,12 +70,12 @@ const production = process.env.VERCEL_ENV === 'production';
     </script>
   </head>
   <body id="top">
-    <header class="masthead shell">
+    <header class="masthead ink-shell">
       <a href="/" class="wordmark">
         <img src="/favicon.svg" width="40" height="32" alt="" />
         dyma.dev
       </a>
-      <nav aria-label="Main navigation">
+      <nav class="ink-meta" aria-label="Main navigation">
         <a href={home + '#work'}>Projects</a>
         <a href={home + '#about'}>About</a>
         <a href="mailto:dylanmouang@gmail.com">Contact <Icon name="external" size={15} /></a>
@@ -86,8 +86,8 @@ const production = process.env.VERCEL_ENV === 'production';
       </nav>
     </header>
     <slot />
-    <footer class="shell">
-      <span>© {new Date().getFullYear()} Dylan Mou Ang</span>
+    <footer class="ink-shell ink-meta">
+      <span>© {new Date().getFullYear()} {name}</span>
       <a href="#top">Back to top <Icon name="up" size={15} /></a>
     </footer>
     {production && <><Analytics /><SpeedInsights /></>}
