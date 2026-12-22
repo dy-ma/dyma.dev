@@ -1,0 +1,18 @@
+<div class="artwork"><slot /></div>
+
+<script>
+  // A complete illustration is the default for still images, reduced motion and no JS.
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const inView = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.25) entry.target.setAttribute('data-play', '');
+        else if (!entry.isIntersecting) entry.target.removeAttribute('data-play');
+      }
+    }, { threshold: [0, 0.25] });
+    for (const art of document.querySelectorAll('.artwork:has([data-animated])')) inView.observe(art);
+  }
+</script>
+
+<style>
+  .artwork { color: var(--ink); }
+</style>

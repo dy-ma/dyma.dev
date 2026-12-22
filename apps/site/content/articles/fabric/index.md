@@ -3,7 +3,7 @@ headline: A GPU is not a number
 project: Fabric
 date: 2026-09-08
 summary: Scheduling scarce compute means preserving the difference between a valid request and available capacity.
-published: true
+published: false
 image: ./gpu-store.png
 imageAlt: A pig inspecting a boxed graphics card in a computer-parts store.
 imageCaption: Capacity planning in progress.

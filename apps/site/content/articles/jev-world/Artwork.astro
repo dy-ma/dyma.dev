@@ -1,0 +1,55 @@
+---
+import grid from './globe.txt?raw';
+
+// Orthographic sample of dy-ma/jev-world's share/recordings/512.json.
+// A space is off-globe, a period is water. Land letters encode the batch's
+// completion time in 64 equal intervals of the original 104.776-second run.
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const steps = Array<string>(alphabet.length).fill('');
+for (const [y, row] of grid.split('\n').entries()) {
+  for (const [x, cell] of [...row].entries()) {
+    const step = alphabet.indexOf(cell);
+    if (step >= 0) steps[step] += `M${x * 4 + 2} ${y * 4 + 2}h0`;
+  }
+}
+---
+<svg data-animated viewBox="0 0 560 400" role="img" aria-label="A globe drawn from Jev’s land predictions, appearing in the order that the answers arrived.">
+  <defs>
+    <pattern id="ocean" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".72" fill="currentColor" />
+    </pattern>
+    <path id="star" d="M0-13Q1 0 12 0Q1 1 0 13Q-1 1-12 0Q-1-1 0-13" fill="currentColor" />
+  </defs>
+  <g transform="rotate(-16 280 200)" stroke="currentColor" fill="none">
+    <ellipse cx="280" cy="200" rx="254" ry="53" />
+    <circle cx="506" cy="176" r="5.5" fill="currentColor" />
+    <g transform="translate(110 30)">
+      <circle cx="170" cy="170" r="170" fill="var(--color-paper)" />
+      <circle cx="170" cy="170" r="170" fill="url(#ocean)" opacity=".6" />
+      <g stroke-linecap="round" stroke-width="3.75">
+        {steps.map((d, i) => <path class="batch" d={d} style={`--wait:${i * 52}ms`} />)}
+      </g>
+      <g opacity=".45" stroke-width=".8">
+        <ellipse cx="170" cy="170" rx="90" ry="170" />
+        <ellipse cx="170" cy="170" rx="146" ry="170" />
+        <path d="M0 170H340M170 0V340M30 74Q170 125 310 74M30 266Q170 317 310 266" />
+      </g>
+    </g>
+    <path d="M26 200a254 53 0 0 0 508 0" stroke="var(--color-paper)" stroke-width="4" />
+    <path d="M26 200a254 53 0 0 0 508 0" />
+  </g>
+  <use href="#star" x="78" y="97" />
+  <use href="#star" x="488" y="304" />
+  <use href="#star" transform="translate(459 324) scale(.52)" />
+</svg>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-play]) .batch {
+      animation: print-dot 130ms var(--wait) both;
+    }
+  }
+  @keyframes print-dot {
+    from { opacity: .025; }
+    to { opacity: 1; }
+  }
+</style>

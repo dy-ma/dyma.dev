@@ -7,6 +7,7 @@ import { hastExternalLinks } from './src/lib/hast-external-links';
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === 'seatbelt';
 
 export default defineConfig({
+  site: process.env.SITE_URL || 'https://www.dyma.dev',
   output: 'server',
   adapter: vercel(),
   markdown: {

@@ -1,0 +1,252 @@
+---
+import { hardware } from '../../content/articles/inside-my-rack/hardware';
+import Icon from './Icon.astro';
+import RackViewer from './RackViewer.astro';
+
+interface Props {
+  headline: string;
+}
+const { headline } = Astro.props;
+const [first, last] = headline.split(/ (?=\S+ \S+$)/);
+const number = (i: number) => String(i).padStart(2, '0');
+---
+
+<main class="tour shell" data-ink="orange">
+  <header>
+    <a class="back label" href="/#work"><Icon name="left" size={16} /> All projects</a>
+    <h1>{first}{last && <> <em>{last}</em></>}</h1>
+    <div class="intro"><slot /></div>
+  </header>
+  <div class="plate">
+    <RackViewer standalone>
+      <div class="pins">
+        {hardware.map(({ id, name, pin, point, rear }, i) => {
+          if (!pin || !point) return null;
+          const [x, y] = pin;
+          const [a, b] = point;
+          const elbow = x < 300 ? 82 : 518;
+          const bend = elbow + Math.sign(300 - x) * Math.abs(y - b);
+          return (
+            <div class:list={["pin", { rear }]}>
+              <a href={`#${id}`} aria-label={`${number(i)}. ${name}`} style={`left:${x / 6}%; top:${y / 6}%`}>
+                <span>{number(i)}</span>
+              </a>
+              <svg viewBox="0 0 600 600" aria-hidden="true" fill="none" data-elbow={elbow} data-level={y}>
+                <path d={`M${x} ${y} H${elbow} L${bend} ${b} H${a}`} />
+                <circle cx={a} cy={b} r="5" />
+              </svg>
+            </div>
+          );
+        })}
+      </div>
+    </RackViewer>
+  </div>
+  <section class="catalog" aria-label="Rack and hardware">
+    {hardware.map(({id, part, name, role, note, pin, url}, i) => (
+      <details id={id} name="hardware" data-part={part}>
+        <summary>
+          <span class="number">{pin ? number(i) : <Icon name="cube" size={16} />}</span>
+          <span class="device">{name}</span>
+          <span class="role label">{role}</span>
+          <span class="sign" aria-hidden="true"></span>
+        </summary>
+        <p>{note}{url && <a href={url} target="_blank" rel="noreferrer">Rack specifications <Icon name="external" size={14} /></a>}</p>
+      </details>
+    ))}
+  </section>
+</main>
+
+<script>
+  const tour = document.querySelector<HTMLElement>('.tour')!;
+  const items = [...tour.querySelectorAll<HTMLDetailsElement>('details[data-part]')];
+  const plate = tour.querySelector<HTMLElement>('.plate')!;
+  const current = () => items.find(item => item.open);
+
+  function reveal(item: HTMLDetailsElement) {
+    const rect = item.getBoundingClientRect();
+    const top = getComputedStyle(plate).position === 'sticky' && plate.offsetWidth === tour.offsetWidth
+      ? plate.offsetHeight + 8 : 12;
+    const overflow = Math.max(0, rect.bottom - innerHeight + 12);
+    const distance = Math.min(rect.top - top, overflow);
+    if (distance) window.scrollBy({ top: distance, behavior: 'instant' });
+  }
+
+  function fromHash() {
+    const match = items.find(item => '#' + item.id === location.hash);
+    const previous = current();
+    if (previous && previous !== match) previous.open = false;
+    if (match) {
+      match.open = true;
+      requestAnimationFrame(() => reveal(match));
+    }
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  for (const item of items) {
+    const summary = item.querySelector('summary')!;
+    tour.querySelector<HTMLAnchorElement>(`.pins a[href="#${item.id}"]`)?.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      item.open = true;
+      summary.focus({ preventScroll: true });
+    });
+    item.addEventListener('toggle', () => {
+      const selected = current();
+      const url = new URL(location.href);
+      url.hash = selected?.id ?? '';
+      if (url.href !== location.href) history.replaceState(null, '', url);
+      if (item.open) requestAnimationFrame(() => reveal(item));
+    });
+  }
+</script>
+
+<style>
+  .tour {
+    display: grid;
+    grid-template-columns: 41% 55%;
+    grid-template-areas: 'intro plate' 'list plate';
+    grid-template-rows: auto 1fr;
+    column-gap: 4%;
+    padding-block: clamp(20px, 3vw, 50px) 80px;
+    border-top: 1px solid var(--color-ink);
+    align-items: start;
+  }
+  header { grid-area: intro; }
+  .back { display: inline-flex; align-items: center; gap: 10px; padding-block: 6px; }
+  .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+  h1 {
+    font: 500 clamp(58px, 6.8vw, 95px)/.91 var(--font-serif);
+    letter-spacing: -.056em;
+    margin: clamp(22px, 2.5vw, 42px) 0 25px -.035em;
+  }
+  h1 em { display: block; }
+  .intro {
+    max-width: 34ch;
+    font: 500 clamp(21px, 1.8vw, 25px)/1.19 var(--font-serif);
+    letter-spacing: -.022em;
+    text-wrap: pretty;
+  }
+  .plate {
+    grid-area: plate;
+    position: sticky;
+    top: 14px;
+    width: min(100%, 89svh);
+    justify-self: center;
+    margin-top: 8px;
+  }
+  .pins, .pins svg { position: absolute; inset: 0; pointer-events: none; }
+  .plate :global(.isolated) .pins,
+  .plate :global(.rotated) .pin:not(.rear),
+  .plate :global(.rack:not(.rear-visible)) .pin.rear { display: none; }
+  .pins circle {
+    stroke: var(--color-paper); stroke-width: 3.5;
+    fill: var(--color-ink); paint-order: stroke;
+  }
+  .pins svg { width: 100%; overflow: visible; }
+  .pins path { stroke: var(--color-ink); stroke-width: 1.5; filter: drop-shadow(0 0 1px var(--color-paper)); }
+  .pins a {
+    position: absolute;
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    pointer-events: auto;
+  }
+  .pins span {
+    display: grid;
+    place-items: center;
+    border: 1px solid;
+    border-radius: 50%;
+    width: clamp(30px, 2.8vw, 38px);
+    aspect-ratio: 1;
+    background: var(--color-paper);
+    font: 500 clamp(11px, 1vw, 14px) var(--font-mono);
+  }
+  .pins .linked span, .pins a:hover span {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+  .pins .linked + svg path { stroke-width: 3; }
+  .catalog { grid-area: list; margin-top: 32px; border-top: 1px solid; }
+  details { border-bottom: 1px solid var(--color-rule); scroll-margin-top: 16px; }
+  summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    min-height: clamp(48px, 4.25vw, 60px);
+    cursor: pointer;
+  }
+  summary:focus-visible { outline-offset: -2px; }
+  summary::-webkit-details-marker { display: none; }
+  .number { width: 16px; font: 500 13px var(--font-mono); color: var(--ink); }
+  .device { font: 500 clamp(24px, 2.26vw, 32px)/1.05 var(--font-serif); letter-spacing: -.035em; }
+  .role { margin-left: auto; color: var(--color-faded); font-size: 10px; }
+  .sign { width: 14px; height: 14px; position: relative; margin-right: 4px; }
+  .sign::before, .sign::after {
+    content: ''; position: absolute;
+    background: currentColor; top: 50%; left: 0; width: 100%; height: 1px;
+  }
+  .sign::after { transform: rotate(90deg); }
+  [open] .sign::after { display: none; }
+  .linked .device, [open] .device, summary:hover .device { color: var(--ink); }
+  details p {
+    margin: 0 16px 22px 32px;
+    font-size: clamp(15px, 1.15vw, 17px);
+    line-height: 1.5;
+    letter-spacing: -.013em;
+    text-wrap: pretty;
+  }
+  details p a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-top: 12px;
+    font: 450 12px var(--font-mono);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (761px <= width <= 1000px) {
+    .tour { grid-template-columns: 45% 53%; column-gap: 2%; }
+    .role { font-size: 9px; }
+    summary { gap: 10px; }
+    details p { margin-left: 26px; }
+    .plate { top: 10vh; }
+  }
+  @media (width <= 760px) {
+    .tour { grid-template-columns: 100%; grid-template-areas: 'intro' 'plate' 'list'; grid-template-rows: auto auto auto; padding: 14px 0 50px; }
+    .plate {
+      top: 0;
+      width: 100%;
+      z-index: 1;
+      background: var(--color-paper);
+    }
+    .plate :global(.standalone) { width: min(100%, 43svh); margin-inline: auto; }
+    h1 { margin-block: 16px; font-size: clamp(47px, 11.5vw, 70px); }
+    h1 em { display: inline; }
+    .intro { max-width: 45ch; font-size: 20px; }
+    .catalog { margin-top: 0; }
+    summary { min-height: 52px; gap: 10px; }
+    details { scroll-margin-top: calc(43svh + 50px); }
+    details p { margin-left: 26px; margin-right: 5px; }
+  }
+  @media (width < 480px) {
+    h1 em { display: block; }
+    h1 { font-size: 15.5vw; }
+  }
+  @media (width < 370px) {
+    .role { font-size: 9px; }
+    .device { font-size: 21px; }
+  }
+  @media (height < 540px) and (width <= 760px) {
+    .plate { position: relative; }
+    .plate :global(.standalone) { width: min(100%, 350px); }
+    details { scroll-margin-top: 12px; }
+  }
+</style>

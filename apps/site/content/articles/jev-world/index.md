@@ -2,11 +2,10 @@
 headline: Jev draws the world
 project: Jev World
 date: 2026-09-17
-summary: I asked Jev whether 131,072 points were on land or water. Its answers drew a surprisingly recognizable Earth in under two minutes.
+summary: I asked Jev the same question about 131,072 coordinates. Land or water? Its answers drew a map.
+action: See the experiment
+ink: green
 published: true
-image: ./hero-blindfolded-pig.png
-imageAlt: A blindfolded pig drawing a tiled map of Earth on a large sheet of paper.
-imageCaption: Drawing the Earth from coordinates alone.
 links:
   - label: Explore the project
     href: https://github.com/dy-ma/jev-world
@@ -29,7 +28,7 @@ The [project](https://github.com/dy-ma/jev-world) samples the center of each cel
 Jev answers 32 points per request. The app records when each response arrives, then replays those arrivals in their original order. The blocks appearing in the video are the actual batches coming back, rather than an animation that fills in a finished image.
 
 <figure class="article-media">
-  <video controls muted playsinline preload="metadata" poster="/videos/jev-world/hero.png" aria-label="Replay of Jev drawing a 64 by 32 land and water map of Earth">
+  <video controls muted playsinline width="1484" height="1080" preload="none" poster="/videos/jev-world/hero.webp" aria-label="Replay of Jev drawing a 64 by 32 land and water map of Earth">
     <source src="/videos/jev-world/jev-world-2.mp4" type="video/mp4" />
     Your browser does not support video playback.
   </video>
@@ -55,7 +54,7 @@ The 512 × 256 run used eight requests in parallel; the others used two. That ch
 The visualizer makes the mechanics tangible. You can inspect a request's 32 coordinates, its round trip time, and the returned land probabilities side by side:
 
 <figure class="article-media article-media--narrow">
-  <video controls muted playsinline preload="metadata" aria-label="Visualizer showing a Jev request's coordinate grid and returned land probabilities">
+  <video controls muted playsinline width="828" height="1080" preload="none" poster="/videos/jev-world/visualizer.webp" aria-label="Visualizer showing a Jev request's coordinate grid and returned land probabilities">
     <source src="/videos/jev-world/jev-world-visualizer.mp4" type="video/mp4" />
     Your browser does not support video playback.
   </video>

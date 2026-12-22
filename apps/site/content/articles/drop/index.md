@@ -3,7 +3,7 @@ headline: Moving TBs in the browser
 project: Drop
 date: 2026-09-08
 summary: A large dataset does not need to become one large file before it can become a download.
-published: true
+published: false
 image: ./hero.png
 imageAlt: A pig standing on its hind legs while unplugging a cable from a server rack.
 imageCaption: Transfer supervision in progress.

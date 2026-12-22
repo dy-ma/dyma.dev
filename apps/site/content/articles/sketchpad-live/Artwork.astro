@@ -1,0 +1,50 @@
+---
+const nodes = [
+  [269, 61, 8], [152, 183, 3], [385, 179, 10],
+  [75, 308, 1], [223, 313, 6], [469, 305, 14],
+];
+const arrows = [
+  'M234 83Q182 103 163 143m-3-17 2 20 18-9',
+  'M303 78Q352 92 379 137m-18-8 19 10-1-20',
+  'M126 215Q93 237 80 270m-4-18 3 20 18-10',
+  'M180 210Q213 232 220 273m-13-14 14 17 6-19',
+  'M411 207Q452 231 462 265m-17-14 19 18 2-21',
+];
+---
+<svg viewBox="0 0 560 400" data-animated role="img" aria-label="A hand-drawn binary search tree branches from 8 to smaller and larger numbers.">
+  <defs>
+    <pattern width="16" height="16" patternUnits="userSpaceOnUse" id="sketch-dots">
+      <circle cx="8" cy="8" r="1" fill="currentColor" opacity=".32" />
+    </pattern>
+  </defs>
+  <g transform="rotate(-4 280 200)">
+    <rect x="12" y="14" width="536" height="371" fill="url(#sketch-dots)" />
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+      {arrows.map((d, i) => <path pathLength="1" d={d} style={`--wait:${440 + i * 420}ms`} />)}
+      {nodes.map(([x,y,value], i) => (
+        <g transform={`translate(${x} ${y}) rotate(${(i % 3 - 1) * 6})`} style={`--wait:${i * 430 + (i ? 240 : 0)}ms`}>
+          <path pathLength="1" d="M2-32C-20-35-38-16-34 5S-13 37 7 33Q39 26 34-5C32-22 14-35-8-31" />
+          <text y="13" text-anchor="middle">{value}</text>
+        </g>
+      ))}
+      <g style="--wait:2800ms">
+        <path pathLength="1" d="M75 72Q129 22 219 56m-16-15 19 16-22 5" stroke-width="2" />
+        <text x="55" y="105" class="note" transform="rotate(-10 55 105)">root</text>
+      </g>
+      <g style="--wait:3280ms">
+        <text x="267" y="363" class="note" transform="rotate(6 267 363)">leaves</text>
+        <path pathLength="1" d="M268 337Q263 322 260 318m-2 12 2-14 14 3M337 351Q391 355 432 325m-17 1 20-3-6 14" stroke-width="2" />
+      </g>
+    </g>
+  </g>
+</svg>
+<style>
+  text { font: 500 42px 'Caveat Variable', cursive; fill: currentColor; stroke: none; }
+  .note { font-size: 32px; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-play]) path { stroke-dasharray: 1; animation: draw 460ms ease-out var(--wait) both; }
+    :global([data-play]) text { animation: write 200ms calc(var(--wait) + 180ms) both; }
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes write { from { opacity: 0; } to { opacity: 1; } }
+</style>

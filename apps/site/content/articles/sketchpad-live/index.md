@@ -2,13 +2,12 @@
 headline: A whiteboard you can talk to
 project: Sketchpad Live
 date: 2026-09-14
-summary: A small experiment in giving a voice agent a shared canvas.
+summary: What happens when you give a voice agent a pen? I built a whiteboard where we can both draw as we talk.
+ink: blue
 published: true
-image: ./hero.png
-imageAlt: A pig drawing a system diagram on a large whiteboard.
-imageCaption: Office hours are now in session.
 links:
   - label: Watch the demo
+    featured: true
     href: https://x.com/dymadome/status/2099635848572797346?s=20
     icon: x
   - label: View the source

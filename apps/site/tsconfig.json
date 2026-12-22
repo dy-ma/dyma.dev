@@ -3,6 +3,7 @@
   "include": [
     ".astro/types.d.ts",
     "src/**/*.astro",
+    "content/articles/*/Artwork.astro",
     "src/**/*.ts",
     "astro.config.mjs"
   ],
