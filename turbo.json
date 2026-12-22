@@ -6,6 +6,7 @@
       "persistent": true
     },
     "build": {
+      "env": ["SITE_URL", "VERCEL_ENV"],
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".vercel/output/**"]
     },

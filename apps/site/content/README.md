@@ -22,9 +22,39 @@ Required frontmatter:
 - `published`: `true` to include the article in listings, `false` to keep it
   unlisted while leaving its direct URL available for previews
 
-Published articles are sorted newest-first. The home page automatically places
-an incomplete group of one or two newest articles first, then renders complete
-groups of three with alternating lead-story placement.
+Published articles appear in the sitemap and plain-text project index at
+`/llms.txt`, and newest first under “Things I’ve made”. Unlisted articles
+keep their `noindex` directive and stay out of both indexes. Each entry
+uses its summary as the introduction. A minimal entry works with just text.
+
+```yaml
+---
+headline: Building a fog machine
+project: Halloween
+date: 2026-10-31
+summary: I wanted the fog to stay on the ground.
+published: true
+---
+```
+
+Write the article below the second `---`. Optional `ink` values are `orange`
+(default), `green`, and `blue`. The `action` field customizes the default “Read
+the story” label. To add a second action, set `featured: true` on one of the
+project links below.
+
+The homepage and article header use the article image by default. For a custom
+illustration, put an `Artwork.astro` component beside `index.md`. It takes the
+place of the image in both locations and inherits the selected ink as
+`currentColor`. Give an informative SVG a `role="img"` and an `aria-label`.
+For motion, set `data-animated` on the illustration and scope CSS animations
+under `:global([data-play])`. The wrapper gets that attribute on entering the
+viewport, except when the reader prefers reduced motion. The default state
+should show the finished illustration.
+
+The rack entry uses `explorer: homelab` to open the interactive tour. Its
+Markdown body introduces the rack. The adjacent `hardware.ts` file holds the
+component names, notes, diagram positions, and model part codes. The notes
+use native disclosure elements so they work without JavaScript or WebGL.
 
 An optional hero image uses `image` and `imageAlt`; `imageCaption` is optional.
 Astro reads the dimensions from the source file and generates responsive image

@@ -1,0 +1,524 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  standalone?: boolean;
+}
+const { standalone = false } = Astro.props;
+const viewerSize = '(max-width: 760px) min(95vw, 43vh), min(48vw, 680px)';
+const heroSize = '(max-width: 700px) calc(107vw - 43px), (max-width: 1000px) 53vw, min(51vw, 708px)';
+const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`).join(', ');
+
+---
+<!-- A tiled dot screen modulates the luminance of both the still and the live canvas. -->
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <filter id="newsprint" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix type="saturate" values="0" result="mono" />
+    <feImage width="4" height="4" x="0" y="0" result="dot"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3CradialGradient id='r' r='.7'%3E%3Cstop stop-color='black'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23r)' d='M0 0h4v4H0z'/%3E%3C/svg%3E"/>
+    <feTile in="dot" result="screen" />
+    <feComposite in="mono" in2="screen" operator="arithmetic" k2="1" k3=".55" k4="-.105" />
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="2.15" intercept="-.68" />
+      <feFuncG type="linear" slope="2.15" intercept="-.68" />
+      <feFuncB type="linear" slope="2.15" intercept="-.68" />
+    </feComponentTransfer>
+    <feColorMatrix values=".88 0 0 0 .09  0 .86 0 0 .085  0 0 .81 0 .07  0 0 0 0 1" />
+    <feComposite in2="SourceAlpha" operator="in" />
+  </filter>
+</svg>
+<div class={standalone ? 'standalone' : 'rack-slot'}>
+  {!standalone && <>
+  <div class="sun" aria-hidden="true"></div>
+  <svg class="cord" aria-hidden="true" viewBox="0 0 690 670" fill="none">
+    <path d="M472 377c126 23 210 25 242 77 45 75-60 138-105 90-42-46 71-168 280-220" stroke="currentColor" stroke-width="4"/>
+  </svg>
+  </>}
+  <figure class="rack" aria-label="Interactive homelab rack">
+    <div class="field">
+      <div class="model">
+        <picture>
+          <source type="image/avif" srcset={stills} sizes={standalone ? viewerSize : heroSize} />
+          <img src="/models/homelab.webp" alt="Dylan’s aluminum homelab rack with a Beryl 7 router, switch, mini PC and cluster board." width="1440" height="1440" fetchpriority="high" />
+        </picture>
+        <canvas hidden role="img" aria-label="3D view of the homelab rack"></canvas>
+      </div>
+      {standalone && <>
+        <slot />
+        <div class="annotation" aria-hidden="true"></div>
+      </>}
+      <div class="tools">
+        <button class="reset" aria-label="Reset view" title="Reset view"><Icon name="reset" /></button>
+        {!standalone && <a class="expand" href="/articles/inside-my-rack">my homelab<Icon name="right" size={14} />
+          <svg class="arrow" viewBox="0 0 105 66" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 60C53 62 78 35 63 30 49 24 42 57 77 44 88 40 96 26 98 5M88 19Q94 14 98 4L103 21"/>
+          </svg></a>}
+      </div>
+      {standalone && <button class="overview"><Icon name="left" size={20} />Full rack</button>}
+      <div class="hint label" hidden>
+        <Icon name="rotate" size={23} />
+        <span aria-live="polite">Drag to rotate</span>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<script>
+  const slot = document.querySelector<HTMLElement>('.rack-slot, .standalone')!;
+  const tour = slot.closest('.tour');
+  const notes = Array.from(tour?.querySelectorAll<HTMLDetailsElement>('details[data-part]') ?? []);
+  const pins = notes.map(note => tour?.querySelector<HTMLAnchorElement>(`.pins a[href="#${note.id}"]`));
+  const rack = slot.querySelector('figure')!;
+  const model = rack.querySelector<HTMLElement>('.model')!;
+  const canvas = model.querySelector('canvas')!;
+  const message = rack.querySelector<HTMLElement>('.hint span')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const home = { yaw: 0.57, pitch: 0.3 };
+  const overview = { ...home };
+  let close = { ...home };
+  let render: Awaited<ReturnType<typeof import('@/lib/rack').createRack>> | undefined;
+  let loading = false;
+  let failed = false;
+  let frame = 0;
+  let lastTime = 0;
+  let idleStart = 0;
+  let idleOffset = 0;
+  let idleTimer = 0;
+  let drag: { id: number; x: number; y: number; moved: boolean } | undefined;
+
+  // Keep the assembly in flight separate from the latest selection. Clicking
+  // another row reverses the current motion instead of jumping to a new pose.
+  let part = '';
+  let requested = '';
+  let progress = 0;
+  let turnFirst = false;
+  let hover = '';
+
+  function fallback() {
+    failed = true;
+    stopIdle();
+    cancelAnimationFrame(frame);
+    rack.classList.remove('active', 'moving', 'rotated', 'isolated', 'rear-visible');
+    rack.style.removeProperty('--pull');
+    rack.classList.add('static');
+    movePins(home.yaw);
+    message.textContent = tour ? 'Static view' : 'Static view · 3D unavailable';
+    model.removeAttribute('tabindex');
+    model.removeAttribute('aria-label');
+  }
+
+  async function prepare() {
+    if (render || loading || failed) return;
+    loading = true;
+    try {
+      const { createRack } = await import('@/lib/rack');
+      render = await createRack(canvas, notes.map(note => note.dataset.part!));
+      requestDraw();
+    } catch {
+      fallback();
+    }
+  }
+
+  function stopIdle() {
+    clearTimeout(idleTimer);
+    idleStart = 0;
+  }
+
+  function highlight(id: string) {
+    if (hover === id) return;
+    hover = id;
+    if (id) stopIdle();
+    for (const [index, note] of notes.entries()) {
+      const linked = note.dataset.part === id;
+      note.classList.toggle('linked', linked);
+      pins[index]?.classList.toggle('linked', linked);
+    }
+    if (!part) requestDraw();
+  }
+
+  function initialAngle(id: string) {
+    if (id === '01') return { yaw: -0.56, pitch: 0.31 };
+    if (id === '16') return { yaw: Math.PI + 0.45, pitch: 0.32 };
+    // Show the outlets on the back of the UPS.
+    return { yaw: id === '13' ? Math.PI - 0.45 : -0.45, pitch: id === '06' ? 0.18 : 0.45 };
+  }
+
+  // Keep each number stationary while its leader follows the model.
+  function pinTarget(dot: SVGCircleElement) {
+    const line = dot.previousElementSibling!;
+    const start = line.getAttribute('d')!.split('L')[0];
+    const elbow = Number(dot.ownerSVGElement!.dataset.elbow);
+    const level = Number(dot.ownerSVGElement!.dataset.level);
+    return (x: number, y: number) => {
+      const bend = elbow + Math.sign(300 - elbow) * Math.abs(level - y);
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(y));
+      line.setAttribute('d', `${start}L${bend} ${y} H${x}`);
+    };
+  }
+  // The front callouts start in poster coordinates on the face of the rack.
+  const anchors = [...rack.querySelectorAll<SVGCircleElement>('.pin:not(.rear) circle')].map(dot => {
+    const x = dot.cx.baseVal.value;
+    const y = dot.cy.baseVal.value;
+    const depth = 600 * 0.118 / 0.632;
+    const worldX = (x - 300 + Math.sin(home.yaw) * depth) / Math.cos(home.yaw);
+    return { place: pinTarget(dot), y, depth, worldX };
+  });
+  function movePins(angle: number) {
+    for (const { place, y, depth, worldX } of anchors) {
+      const u = 300 + Math.cos(angle) * worldX - Math.sin(angle) * depth;
+      const v = y + Math.sin(home.pitch) * ((Math.sin(angle) - Math.sin(home.yaw)) * worldX
+        + (Math.cos(angle) - Math.cos(home.yaw)) * depth);
+      place(u, v);
+    }
+  }
+
+  const rearDot = rack.querySelector<SVGCircleElement>('.pin.rear circle');
+  const placeRearPin = rearDot && pinTarget(rearDot);
+
+  function requestDraw() {
+    if (failed || frame) return;
+    if (!render) {
+      if (requested || hover || overview.yaw !== home.yaw || overview.pitch !== home.pitch) {
+        message.textContent = 'Loading 3D…';
+        void prepare();
+      }
+      return;
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
+  function rearFacing() {
+    return Math.cos(overview.yaw + idleOffset) < -0.8 && Math.abs(overview.pitch) < 0.55;
+  }
+
+  function draw(now: number) {
+    frame = 0;
+    if (!render || failed) return;
+    const elapsed = lastTime ? Math.max(0, now - lastTime) : 0;
+    lastTime = now;
+    if (part !== requested && progress > 0) {
+      progress = reduced.matches ? 0 : Math.max(0, progress - elapsed / (turnFirst ? 520 : 320));
+    }
+    if (part !== requested && progress === 0) {
+      part = requested;
+      turnFirst = part === '16' && !rearFacing();
+      close = initialAngle(part);
+      const name = notes.find(note => note.dataset.part === part)?.querySelector('.device')?.textContent;
+      if (tour) rack.querySelector('.annotation')!.textContent = name ?? '';
+      canvas.setAttribute('aria-label', '3D view of ' + (name ?? 'the homelab rack'));
+    }
+    if (part && part === requested) {
+      progress = reduced.matches ? 1 : Math.min(1, progress + elapsed / (turnFirst ? 900 : 540));
+    }
+    const moving = part !== requested || (!!part && progress < 1);
+    const rotated = overview.yaw !== home.yaw || overview.pitch !== home.pitch;
+    if (idleStart) {
+      const t = Math.min(1, (now - idleStart) / 4200);
+      idleOffset = -0.19 * Math.sin(Math.PI * t) ** 2;
+      if (t >= 1) idleStart = 0;
+    }
+    const angle = overview.yaw + idleOffset;
+    if (tour && !rotated && !part) movePins(angle);
+
+    // When entering from the list, show where the hidden splitter sits
+    // before pulling it out. Manual inspection from the rear skips this turn.
+    const turn = turnFirst ? Math.min(1, progress / 0.4) : 0;
+    const pull = turnFirst ? Math.max(0, (progress - 0.4) / 0.6) : progress;
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const arc = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+    const startYaw = angle + arc(angle, Math.PI) * ease(turn);
+    const startPitch = overview.pitch + (0.1 - overview.pitch) * ease(turn);
+    const orbit = ease(Math.max(0, (pull - 0.25) / 0.75));
+    const yaw = startYaw + arc(startYaw, close.yaw) * orbit;
+    const pitch = startPitch + (close.pitch - startPitch) * orbit;
+    const showRear = !part && rearFacing();
+    try {
+      render(part, yaw, pitch, pull, hover === '16' && !showRear ? '' : hover);
+      if (showRear && placeRearPin) {
+        const { x, y } = render.rearPin();
+        placeRearPin((1 + x) * 300, (1 - y) * 300);
+      }
+      rack.classList.toggle('rear-visible', showRear);
+    } catch {
+      fallback();
+      return;
+    }
+    rack.classList.add('active');
+    rack.classList.toggle('moving', moving);
+    rack.classList.toggle('isolated', !!part);
+    rack.classList.toggle('rotated', rotated);
+    rack.style.setProperty('--pull', String(Math.min(1, pull / 0.58)));
+    if (message.textContent !== 'Drag to rotate') message.textContent = 'Drag to rotate';
+    if (moving || idleStart) requestDraw();
+    else lastTime = 0;
+  }
+
+  function rotate(dx: number, dy: number) {
+    stopIdle();
+    const view = requested ? close : overview;
+    view.yaw -= dx;
+    view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch + dy));
+    requestDraw();
+  }
+  function reset() {
+    stopIdle();
+    if (requested) close = initialAngle(requested);
+    else {
+      idleOffset = 0;
+      Object.assign(overview, home);
+    }
+    requestDraw();
+  }
+
+  // Raycast only on the tour, once per pointer frame, against the visible model.
+  function hit(event: PointerEvent) {
+    if (!render || !tour || part || requested || failed) return '';
+    const rect = model.getBoundingClientRect();
+    return render.pick((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  }
+  let pickFrame = 0;
+  model.addEventListener('pointerdown', (event) => {
+    if (failed || !event.isPrimary || event.button !== 0) return;
+    stopIdle();
+    model.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  });
+  model.addEventListener('pointermove', event => {
+    if (!drag) {
+      if (!tour || event.pointerType === 'touch') return;
+      cancelAnimationFrame(pickFrame);
+      pickFrame = requestAnimationFrame(() => {
+        const id = hit(event);
+        model.classList.toggle('pointing', !!id);
+        highlight(id);
+      });
+      return;
+    }
+    if (event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    highlight('');
+    const scale = 5 / model.clientWidth;
+    rotate(dx * scale, dy * scale);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  model.addEventListener('pointerup', event => {
+    if (!drag || drag.id !== event.pointerId || drag.moved) return;
+    const id = hit(event);
+    const note = notes.find(item => item.dataset.part === id);
+    if (note) note.open = true;
+  });
+  model.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(pickFrame);
+    model.classList.remove('pointing');
+    highlight('');
+  });
+  model.addEventListener('lostpointercapture', () => { drag = undefined; });
+  model.addEventListener('keydown', event => {
+    switch (event.key) {
+      case 'ArrowLeft': rotate(-0.2, 0); break;
+      case 'ArrowRight': rotate(0.2, 0); break;
+      case 'ArrowUp': rotate(0, -0.2); break;
+      case 'ArrowDown': rotate(0, 0.2); break;
+      case 'Home': reset(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+
+  canvas.hidden = false;
+  rack.querySelector<HTMLElement>('.hint')!.hidden = false;
+  model.tabIndex = 0;
+  model.setAttribute('role', 'group');
+  model.setAttribute('aria-label', 'Rotate the homelab with the arrow keys. Home resets the view.');
+  canvas.addEventListener('webglcontextlost', fallback);
+  new ResizeObserver(requestDraw).observe(model);
+  rack.querySelector('.reset')!.addEventListener('click', reset);
+
+  if (tour) {
+    function select() {
+      const next = notes.find(note => note.open)?.dataset.part ?? '';
+      if (next === requested) return;
+      stopIdle();
+      requested = next;
+      highlight('');
+      model.classList.remove('pointing');
+      if (!lastTime && render) lastTime = performance.now();
+      requestDraw();
+    }
+    for (const [index, note] of notes.entries()) {
+      note.addEventListener('toggle', select);
+      const summary = note.querySelector('summary')!;
+      for (const el of [pins[index], summary]) {
+        if (!el) continue;
+        el.addEventListener('pointerenter', e => {
+          if (e.pointerType !== 'touch') highlight(note.dataset.part!);
+        });
+        el.addEventListener('pointerleave', () => highlight(''));
+        el.addEventListener('focus', () => {
+          if (el.matches(':focus-visible')) highlight(note.dataset.part!);
+        });
+        el.addEventListener('blur', () => highlight(''));
+      }
+    }
+    select();
+    const saveData = 'connection' in navigator && (navigator.connection as { saveData?: boolean }).saveData;
+    if (!saveData) {
+      // Warm the tour only. The homepage still waits for the first drag.
+      void prepare();
+      if (!requested && !reduced.matches) {
+        idleTimer = window.setTimeout(() => {
+          if (document.hidden || model.getBoundingClientRect().bottom <= 0) return;
+          idleStart = performance.now();
+          requestDraw();
+        }, 1200);
+      }
+    }
+    reduced.addEventListener('change', () => { stopIdle(); requestDraw(); });
+    function fullRack() {
+      const selected = notes.find(note => note.open);
+      if (selected) {
+        selected.open = false;
+        selected.querySelector('summary')!.focus({ preventScroll: true });
+      }
+    }
+    rack.querySelector('.overview')!.addEventListener('click', fullRack);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && requested) fullRack();
+    });
+  }
+</script>
+
+<style>
+  .rack-slot {
+    position: absolute;
+    width: 59%;
+    aspect-ratio: 1;
+    right: -5%;
+    top: 0;
+  }
+  .sun {
+    position: absolute;
+    width: 80%;
+    aspect-ratio: 1;
+    top: 2%;
+    right: 20%;
+    background: var(--color-accent);
+    border-radius: 50%;
+  }
+  .cord { position: absolute; width: 100%; color: var(--color-accent); overflow: visible; }
+  .rack, .field { height: 100%; position: relative; }
+  .field { display: grid; place-items: center; container-type: size; }
+  .model {
+    width: min(100cqw, 100cqh); aspect-ratio: 1; position: absolute;
+    display: grid; place-items: center; touch-action: pan-y; cursor: grab;
+    user-select: none; -webkit-user-select: none;
+  }
+  .rack-slot .model { transform: rotate(12deg); filter: url(#newsprint); }
+  .model:active { cursor: grabbing; }
+  .model picture { display: contents; }
+  .model img, canvas { position: absolute; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .active img, .model canvas { visibility: hidden; }
+  .active canvas { visibility: visible; }
+  .tools { position: absolute; bottom: 8%; left: 4%; display: flex; align-items: center; }
+  .expand {
+    display: flex; align-items: center; gap: 5px; position: relative;
+    font: 500 clamp(22px, 2.05vw, 32px)/1 'Caveat Variable', cursive;
+    transform: rotate(-8deg); padding: 8px;
+  }
+  .expand:hover { text-decoration: underline; text-underline-offset: .1em; }
+  .arrow { position: absolute; width: 42%; left: 95%; bottom: 14%; pointer-events: none; }
+  [hidden], .static .reset, .static .hint :global(svg), .rack:not(.rotated, .isolated) .reset { display: none; }
+  .rack-slot .reset { position: absolute; right: 100%; padding: 10px; }
+  .hint { display: flex; align-items: center; gap: 6px; pointer-events: none; position: absolute; bottom: 0; }
+  .rack-slot .static .hint { font-size: 9px; }
+  .rack-slot .hint { bottom: 3%; left: 5%; font-size: 10px; transform: rotate(-8deg); }
+  .static .model { cursor: auto; touch-action: auto; }
+  .standalone .field { aspect-ratio: 1; height: auto; }
+  .standalone .field::before {
+    content: '';
+    width: 77%;
+    aspect-ratio: 1;
+    position: absolute;
+    top: 8%;
+    left: 16%;
+    background: var(--color-accent);
+    border-radius: 50%;
+    transform: translateX(calc(65% * var(--pull, 0))) scale(calc(1 - var(--pull, 0)));
+    pointer-events: none;
+  }
+
+  .standalone .pointing:not(:active) { cursor: pointer; }
+  .standalone .model { touch-action: none; }
+  .standalone .static .model { touch-action: auto; }
+  .standalone .rack { padding-bottom: 46px; }
+  .standalone .hint, .standalone .tools {
+    top: 100%; bottom: auto; height: 46px; gap: 8px; font: 450 12px var(--font-mono);
+    text-transform: none; letter-spacing: -.02em;
+  }
+  .standalone .hint { left: 4%; }
+  .standalone .tools { left: auto; right: 4%; }
+  .standalone .tools button {
+    min-height: 42px; padding-inline: 5px; align-items: center; gap: 6px;
+  }
+  .standalone .overview {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    min-height: 44px;
+    padding-inline: 8px;
+    font: 500 13px var(--font-mono);
+    background: var(--color-paper);
+  }
+  .standalone .overview:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @container (width < 480px) {
+    .standalone .overview { padding-inline: 2px; gap: 5px; font-size: 12px; }
+    .standalone .annotation { top: 9px; right: 1%; font-size: clamp(18px, 6.5cqw, 26px); }
+  }
+  .standalone .isolated .overview { display: flex; }
+  .standalone .tools button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .standalone .reset { min-width: 36px; }
+  .annotation {
+    display: none;
+    position: absolute;
+    top: 4%;
+    color: var(--ink);
+    font: 500 clamp(25px, 5cqw, 38px)/1 'Caveat Variable', cursive;
+    transform: rotate(-5deg);
+    pointer-events: none;
+  }
+  .isolated.active:not(.moving) .annotation { display: block; }
+  @container (width < 370px) {
+    .standalone .hint, .standalone .tools { font-size: 11px; gap: 3px; }
+    .standalone .hint { left: 0; }
+    .standalone .tools { right: 0; }
+    .standalone .isolated .hint :global(svg) { display: none; }
+    .standalone .reset { min-width: 28px; }
+  }
+  @container (width < 270px) {
+    .standalone .isolated .hint { display: none; }
+  }
+  @media (width <= 1040px) {
+    .rack-slot .tools { left: 2%; bottom: 6%; }
+    .expand { font-size: 20px; }
+    .rack-slot .hint { left: 3%; bottom: 1%; }
+    .arrow { display: none; }
+  }
+  @media (width <= 700px) {
+    .rack-slot { position: relative; width: 107%; right: auto; margin: -6% 0 2%; }
+    .rack-slot .tools { left: -1%; bottom: 6%; }
+    .rack-slot .expand { font-size: clamp(18px, 5.2vw, 27px); }
+    .rack-slot .hint { left: 1%; bottom: 0; font-size: 9px; }
+
+    .rack-slot .reset { position: absolute; left: 0; right: auto; bottom: -24px; }
+    .rack-slot .active .hint { display: none; }
+  }
+</style>

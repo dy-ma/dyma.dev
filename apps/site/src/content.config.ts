@@ -15,6 +15,9 @@ const articles = defineCollection({
       date: z.coerce.date(),
       summary: z.string().min(1),
       published: z.boolean(),
+      action: z.string().min(1).default('Read the story'),
+      ink: z.enum(['orange', 'green', 'blue']).default('orange'),
+      explorer: z.literal('homelab').optional(),
       image: image().optional(),
       imageAlt: z.string().optional(),
       imageCaption: z.string().optional(),
@@ -23,6 +26,7 @@ const articles = defineCollection({
           z.object({
             label: z.string().min(1),
             href: z.url(),
+            featured: z.boolean().optional(),
             icon: z.enum(['github', 'x', 'website']).optional(),
           }),
         )

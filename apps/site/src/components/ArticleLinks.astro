@@ -14,7 +14,7 @@ const { links } = Astro.props;
   {
     links.map((link) => (
       <a
-        class="group inline-flex items-center gap-2 rounded-full border border-ink bg-paper px-4 py-[0.48rem] text-[1.02rem] leading-none font-medium no-underline shadow-[2px_2px_0_var(--color-ink)] transition-[transform,box-shadow,background-color,color] hover:-translate-y-px hover:bg-ink hover:text-paper hover:shadow-none focus-visible:-translate-y-px focus-visible:bg-ink focus-visible:text-paper focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-[4px] focus-visible:outline-ink"
+        class="group inline-flex items-center gap-2 border border-ink px-3 py-2 font-mono text-sm hover:bg-ink hover:text-paper"
         href={link.href}
         target="_blank"
         rel="noopener noreferrer"

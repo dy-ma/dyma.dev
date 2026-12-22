@@ -3,7 +3,7 @@ headline: Making S3 look like a file
 project: Redthing
 date: 2026-09-08
 summary: A decoder does not need a local file when the storage behind its read interface can answer precisely.
-published: true
+published: false
 image: ./hero.png
 imageAlt: A pig adjusting a professional cinema camera among several camera rigs.
 imageCaption: The read path under inspection.

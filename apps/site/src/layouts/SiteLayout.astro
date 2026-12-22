@@ -1,66 +1,113 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import '@/styles.css';
+import Icon from '@/components/Icon.astro';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 
+import type { Article } from '@/lib/articles';
+import { name, description as bio, links } from '@/lib/profile';
+
 interface Props {
-  title?: string;
-  description?: string;
-  noIndex?: boolean;
+  article?: Article;
 }
 
-const {
-  title = 'Dylan Mou Ang — Software Engineer',
-  description =
-    'Dylan Mou Ang is a software engineer working on infrastructure at Aina.',
-  noIndex = false,
-} = Astro.props;
-const currentYear = new Date().getFullYear();
+const { article } = Astro.props;
+const noIndex = article && !article.data.published;
+const explorer = article?.data.explorer === 'homelab';
+const title = article ? `${article.data.headline} — ${name}` : `${name} — Software Engineer`;
+const description = article?.data.summary ?? bio;
+const home = article ? '/' : '';
+const canonical = new URL(article ? `/articles/${encodeURIComponent(article.id)}` : '/', Astro.site);
+const author = {
+  '@type': 'Person',
+  '@id': new URL('/#dylan', Astro.site),
+  name,
+  url: Astro.site,
+  jobTitle: 'Software Engineer',
+  worksFor: { '@type': 'Organization', name: 'Aina', url: 'https://ainatech.ai' },
+  sameAs: links.map(({ href }) => href).filter(href => href.startsWith('https:')),
+};
+const schema = {
+  '@context': 'https://schema.org',
+  url: canonical,
+  description,
+  ...(article ? {
+    '@type': explorer ? 'CreativeWork' : 'Article',
+    headline: article.data.headline,
+    datePublished: article.data.date.toISOString().slice(0, 10),
+    author,
+  } : {
+    '@type': 'ProfilePage',
+    mainEntity: author,
+  }),
+};
+const production = process.env.VERCEL_ENV === 'production';
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  class="min-h-full scroll-smooth bg-paper [color-scheme:only_light] motion-reduce:scroll-auto"
->
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="color-scheme" content="light" />
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
-    <link
-      rel="preload"
-      href="/fonts/cormorant-garamond-roman.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/cormorant-garamond-italic.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <meta name="author" content={name} />
+    {noIndex ? <meta name="robots" content="noindex, nofollow" /> : <>
+      <link rel="canonical" href={canonical} />
+      <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+      {!article && <link rel="alternate" type="text/plain" href="/llms.txt" title="Profile and project index" />}
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+    </>}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-roman.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-italic.woff2" crossorigin />
     <title>{title}</title>
+    <script is:inline>
+      try {
+        if (localStorage.getItem('dyma-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
   </head>
-  <body id="top" class="min-h-full bg-paper font-serif text-[20px] leading-[1.45] text-ink [text-rendering:optimizeLegibility] selection:bg-ink selection:text-paper">
+  <body id="top">
+    <header class="masthead shell">
+      <a href="/" class="wordmark">
+        <img src="/favicon.svg" width="40" height="32" alt="" />
+        dyma.dev
+      </a>
+      <nav aria-label="Main navigation">
+        <a href={home + '#work'}>Projects</a>
+        <a href={home + '#about'}>About</a>
+        <a href="mailto:dylanmouang@gmail.com">Contact <Icon name="external" size={15} /></a>
+        <button type="button" class="theme" aria-label="Dark mode" aria-pressed="false" disabled>
+          <Icon name="moon" size={21} />
+          <Icon name="sun" size={21} />
+        </button>
+      </nav>
+    </header>
     <slot />
-    <footer class="mx-auto mt-[clamp(64px,9vw,110px)] w-[min(calc(100%_-_48px),1040px)] border-t border-rule pt-4 pb-[clamp(28px,5vw,48px)] text-[0.95rem] max-[760px]:w-[min(calc(100%_-_28px),100%)]">
-      <div class="flex items-baseline justify-between gap-6">
-        <p>© {currentYear} Dylan Mou Ang</p>
-        <a
-          class="italic underline-offset-[0.17em] focus-visible:outline-2 focus-visible:outline-offset-[5px] focus-visible:outline-ink"
-          href="#top"
-        >
-          Back to top ↑
-        </a>
-      </div>
+    <footer class="shell">
+      <span>© {new Date().getFullYear()} Dylan Mou Ang</span>
+      <a href="#top">Back to top <Icon name="up" size={15} /></a>
     </footer>
-    <Analytics />
-    <SpeedInsights />
+    {production && <><Analytics /><SpeedInsights /></>}
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>('.theme');
+      if (toggle) {
+        const syncThemeButton = () => {
+          const dark = root.dataset.theme === 'dark';
+          toggle.setAttribute('aria-pressed', String(dark));
+          toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        };
+        syncThemeButton();
+        toggle.disabled = false;
+        toggle.addEventListener('click', () => {
+          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          syncThemeButton();
+          try { localStorage.setItem('dyma-theme', root.dataset.theme); } catch {}
+        });
+      }
+    </script>
   </body>
 </html>
