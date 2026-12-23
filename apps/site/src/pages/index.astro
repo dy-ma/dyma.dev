@@ -3,11 +3,13 @@ import ProjectStory from '@/components/ProjectStory.astro';
 import Icon from '@/ink/Icon.astro';
 import RackViewer from '@/components/RackViewer.astro';
 import SiteLayout from '@/layouts/SiteLayout.astro';
-import { links } from '@/lib/profile';
+import { email, links } from '@/lib/profile';
 import { getPublishedArticles } from '@/lib/articles';
 
 export const prerender = true;
 const articles = await getPublishedArticles();
+const guide = new URL('/contact.txt', Astro.site);
+const prompt = `Read ${guide} and help me draft an email to Dylan. Ask me for any missing details, then show me the draft and wait for my approval.`;
 ---
 <SiteLayout>
   <main class="ink-shell">
@@ -28,7 +30,7 @@ const articles = await getPublishedArticles();
     </section>
 
     <section id="about" aria-labelledby="about-title">
-      <h2 class="ink-title" id="about-title">About</h2>
+      <h2 class="ink-title" id="about-title">Get in touch</h2>
       <div>
         <p>
           At Aina, my work touches deployment, storage, databases, observability, and distributed systems.
@@ -41,14 +43,55 @@ const articles = await getPublishedArticles();
           I also build practical effects and interactive Halloween props. This involves hobby electronics,
           PCB design, and regularly discovering that I am not very good at any of it. I keep doing it anyway.
         </p>
-        <nav class="social ink-meta" aria-label="Contact links">
+        <nav id="contact" class="social ink-meta" aria-label="Contact links">
           {links.map(({href, label}) => (
-            <a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+            <a href={href} target="_blank" rel="noreferrer">
               {label}<Icon name="external" size={15} />
             </a>
           ))}
         </nav>
+        <div class="contact-line ink-meta">
+          <span id="email">{email}</span>
+          <button type="button" hidden aria-describedby="email" data-copy="email">
+            <span role="status">Copy</span>
+          </button>
+        </div>
+        <div class="contact-line ink-meta">
+          <span>Using an agent?</span>
+          <button type="button" hidden data-copy="prompt">
+            <span role="status">Copy prompt</span>
+          </button>
+          <a href={guide.pathname} target="_blank" rel="noreferrer">
+            contact.txt<Icon name="external" size={14} />
+          </a>
+          <span id="prompt">{prompt}</span>
+        </div>
       </div>
     </section>
   </main>
 </SiteLayout>
+
+<script>
+  if (navigator.clipboard?.writeText) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+      const source = document.getElementById(button.dataset.copy!)!;
+      const status = button.querySelector('span')!;
+      const label = status.textContent;
+      button.hidden = false;
+      let reset: number;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(source.textContent!);
+          status.textContent = 'Copied!';
+        } catch {
+          source.hidden = false;
+          window.getSelection()?.selectAllChildren(source);
+          status.textContent = 'Copy manually';
+        }
+        window.clearTimeout(reset);
+        reset = window.setTimeout(() => { status.textContent = label; }, 2500);
+      });
+    }
+    document.getElementById('prompt')!.hidden = true;
+  }
+</script>

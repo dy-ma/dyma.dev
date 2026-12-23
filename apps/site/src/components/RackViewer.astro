@@ -28,14 +28,14 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
   </filter>
 </svg>
 <div class={standalone ? 'standalone' : 'rack-slot'}>
-  {!standalone && <>
-  <div class="sun" aria-hidden="true"></div>
-  <svg class="cord" aria-hidden="true" viewBox="0 0 690 670" fill="none">
-    <path d="M472 377c126 23 210 25 242 77 45 75-60 138-105 90-42-46 71-168 280-220" stroke="currentColor" stroke-width="4"/>
-  </svg>
-  </>}
   <figure class="rack" aria-label="Interactive homelab rack">
     <div class="field">
+      {!standalone && <>
+        <div class="sun" aria-hidden="true"></div>
+        <svg class="cord" aria-hidden="true" viewBox="0 0 690 670" fill="none">
+          <path d="M472 377c126 23 210 25 242 77 45 75-60 138-105 90-42-46 71-168 280-220" stroke="currentColor" stroke-width="4"/>
+        </svg>
+      </>}
       <div class="model">
         <picture>
           <source type="image/avif" srcset={stills} sizes={standalone ? viewerSize : heroSize} />
@@ -47,18 +47,18 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
         <slot />
         <div class="annotation" aria-hidden="true"></div>
       </>}
-      <div class="tools">
-        <button class="reset" aria-label="Reset view" title="Reset view"><Icon name="reset" /></button>
-        {!standalone && <a class="expand" href="/articles/inside-my-rack">my homelab<Icon name="right" size={14} />
-          <svg class="arrow" viewBox="0 0 105 66" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 60C53 62 78 35 63 30 49 24 42 57 77 44 88 40 96 26 98 5M88 19Q94 14 98 4L103 21"/>
-          </svg></a>}
-      </div>
-      {standalone && <button class="overview"><Icon name="left" size={20} />Full rack</button>}
+    </div>
+    <div class="controls">
       <div class="hint ink-label" hidden>
         <Icon name="rotate" size={23} />
         <span aria-live="polite">Drag to rotate</span>
       </div>
+      <button class="reset" aria-label="Reset view" title="Reset view"><Icon name="reset" /></button>
+      {!standalone && <a class="expand" href="/articles/inside-my-rack">my homelab<Icon name="right" size={14} />
+        <svg class="arrow" viewBox="0 0 105 66" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 60C53 62 78 35 63 30 49 24 42 57 77 44 88 40 96 26 98 5M88 19Q94 14 98 4L103 21"/>
+        </svg></a>}
+      {standalone && <button class="overview"><Icon name="left" size={20} />Full rack</button>}
     </div>
   </figure>
 </div>
@@ -396,11 +396,9 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
 <style>
   .print-filter { position: absolute; }
   .rack-slot {
-    position: absolute;
+    grid-area: 1 / 1 / 3 / 2;
     width: 59%;
-    aspect-ratio: 1;
-    right: -5%;
-    top: 0;
+    margin-left: 46%;
   }
   .sun {
     position: absolute;
@@ -411,9 +409,9 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     background: var(--ink-accent);
     border-radius: 50%;
   }
-  .cord { position: absolute; width: 100%; color: var(--ink-accent); overflow: visible; }
-  .rack, .field { height: 100%; position: relative; }
-  .field { display: grid; place-items: center; container-type: size; }
+  .cord { position: absolute; inset: 0; width: 100%; color: var(--ink-accent); overflow: visible; }
+  .rack { position: relative; }
+  .field { position: relative; aspect-ratio: 1; display: grid; place-items: center; container-type: size; }
   .model {
     width: min(100cqw, 100cqh); aspect-ratio: 1; position: absolute;
     display: grid; place-items: center; touch-action: pan-y; cursor: grab;
@@ -425,21 +423,34 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
   .model img, canvas { position: absolute; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .active img, .model canvas { visibility: hidden; }
   .active canvas { visibility: visible; }
-  .tools { position: absolute; bottom: 8%; left: 4%; display: flex; align-items: center; }
+  /* Overlap the empty corner of the square. Both rows still contribute to layout. */
+  .rack-slot .rack { display: grid; grid-template-columns: 100%; }
+  .rack-slot .controls {
+    display: grid;
+    grid-template-rows: auto 40px;
+    justify-items: start;
+    align-items: center;
+    justify-self: start;
+    margin: -14% 0 0 4%;
+    transform: rotate(-8deg);
+    transform-origin: left center;
+  }
   .expand {
+    grid-row: 1;
     display: flex; align-items: center; gap: 5px; position: relative;
     font: 500 clamp(22px, 2.05vw, 32px)/1 var(--ink-hand);
-    transform: rotate(-8deg); padding: 8px;
+    padding: 8px;
   }
   .expand:hover { text-decoration: underline; text-underline-offset: .1em; }
   .arrow { position: absolute; width: 42%; left: 95%; bottom: 14%; pointer-events: none; }
   .static .reset, .static .hint :global(svg), .rack:not(.rotated, .isolated) .reset { display: none; }
-  .rack-slot .reset { position: absolute; right: 100%; padding: 10px; }
-  .hint { display: flex; align-items: center; gap: 6px; pointer-events: none; position: absolute; bottom: 0; }
+  .hint { display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  .rack-slot .hint { padding-left: 8px; font-size: 10px; }
   .rack-slot .static .hint { font-size: 9px; }
-  .rack-slot .hint { bottom: 3%; left: 5%; font-size: 10px; transform: rotate(-8deg); }
+  .rack-slot .rotated .hint { display: none; }
+  .rack-slot .reset { padding: 10px; }
   .static .model { cursor: auto; touch-action: auto; }
-  .standalone .field { aspect-ratio: 1; height: auto; }
+  .standalone { container-type: inline-size; }
   .standalone .field::before {
     content: '';
     width: 77%;
@@ -456,16 +467,20 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
   .standalone .pointing:not(:active) { cursor: pointer; }
   .standalone .model { touch-action: none; }
   .standalone .static .model { touch-action: auto; }
-  .standalone .rack { padding-bottom: 46px; }
-  .standalone .hint, .standalone .tools {
-    top: 100%; bottom: auto; height: 46px; gap: 8px; font: 450 12px var(--ink-mono);
-    text-transform: none; letter-spacing: -.02em;
+  .standalone .controls {
+    display: flex;
+    align-items: center;
+    min-height: var(--controls-height);
+    padding-inline: 4%;
   }
-  .standalone .hint { left: 4%; }
-  .standalone .tools { left: auto; right: 4%; }
-  .standalone .tools button {
-    min-height: 42px; padding-inline: 5px; align-items: center; gap: 6px;
+  .standalone .hint {
+    gap: 8px;
+    font: 450 12px var(--ink-mono);
+    text-transform: none;
+    letter-spacing: -.02em;
   }
+  .standalone .reset { margin-left: auto; min-width: 36px; min-height: 42px; }
+  .standalone .reset :global(svg) { margin-inline: auto; }
   .standalone .overview {
     display: none;
     align-items: center;
@@ -485,8 +500,6 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     .standalone .annotation { top: 9px; right: 1%; font-size: clamp(18px, 6.5cqw, 26px); }
   }
   .standalone .isolated .overview { display: flex; }
-  .standalone .tools button:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .standalone .reset { min-width: 36px; }
   .annotation {
     display: none;
     position: absolute;
@@ -498,9 +511,8 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
   }
   .isolated.active:not(.moving) .annotation { display: block; }
   @container (width < 370px) {
-    .standalone .hint, .standalone .tools { font-size: 11px; gap: 3px; }
-    .standalone .hint { left: 0; }
-    .standalone .tools { right: 0; }
+    .standalone .hint { font-size: 11px; gap: 3px; }
+    .standalone .controls { padding-inline: 0; }
     .standalone .isolated .hint :global(svg) { display: none; }
     .standalone .reset { min-width: 28px; }
   }
@@ -508,18 +520,14 @@ const stills = [480, 800, 1080, 1440].map(w => `/models/homelab-${w}.avif ${w}w`
     .standalone .isolated .hint { display: none; }
   }
   @media (width <= 1040px) {
-    .rack-slot .tools { left: 2%; bottom: 6%; }
+    .rack-slot .controls { margin-left: 2%; }
     .expand { font-size: 20px; }
-    .rack-slot .hint { left: 3%; bottom: 1%; }
     .arrow { display: none; }
   }
   @media (width <= 700px) {
-    .rack-slot { position: relative; width: 107%; right: auto; margin: -6% 0 2%; }
-    .rack-slot .tools { left: -1%; bottom: 6%; }
+    .rack-slot { width: 107%; margin: -6% 0 0; }
+    .rack-slot .controls { margin-left: 0; }
     .rack-slot .expand { font-size: clamp(18px, 5.2vw, 27px); }
-    .rack-slot .hint { left: 1%; bottom: 0; font-size: 9px; }
-
-    .rack-slot .reset { position: absolute; left: 0; right: auto; bottom: -24px; }
-    .rack-slot .active .hint { display: none; }
+    .rack-slot .hint { font-size: 9px; }
   }
 </style>
