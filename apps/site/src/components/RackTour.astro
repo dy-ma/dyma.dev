@@ -103,6 +103,8 @@ const number = (i: number) => String(i).padStart(2, '0');
 
 <style>
   .tour {
+    --controls-height: 46px;
+    --plate-gap: clamp(12px, 2vw, 18px);
     display: grid;
     grid-template-columns: 41% 55%;
     grid-template-areas: 'intro plate' 'list plate';
@@ -128,10 +130,11 @@ const number = (i: number) => String(i).padStart(2, '0');
     text-wrap: pretty;
   }
   .plate {
+    --plate-top: 14px;
     grid-area: plate;
     position: sticky;
-    top: 14px;
-    width: min(100%, 89svh);
+    top: var(--plate-top);
+    width: min(100%, calc(100svh - var(--plate-top) - var(--controls-height) - var(--plate-gap)));
     justify-self: center;
     margin-top: 8px;
   }
@@ -217,13 +220,14 @@ const number = (i: number) => String(i).padStart(2, '0');
     .role { font-size: 9px; }
     summary { gap: 10px; }
     details p { margin-left: 26px; }
-    .plate { top: 10vh; }
+    .plate { --plate-top: 10svh; }
   }
   @media (width <= 760px) {
     .tour { grid-template-columns: 100%; grid-template-areas: 'intro' 'plate' 'list'; grid-template-rows: auto auto auto; padding: 14px 0 50px; }
     .plate {
       top: 0;
       width: 100%;
+      padding-bottom: var(--plate-gap);
       z-index: 1;
       background: var(--ink-paper);
     }
@@ -233,7 +237,7 @@ const number = (i: number) => String(i).padStart(2, '0');
     .intro { max-width: 45ch; font-size: 20px; }
     .catalog { margin-top: 0; }
     summary { min-height: 52px; gap: 10px; }
-    details { scroll-margin-top: calc(43svh + 50px); }
+    details { scroll-margin-top: calc(43svh + var(--controls-height) + var(--plate-gap)); }
     details p { margin-left: 26px; margin-right: 5px; }
   }
   @media (width < 480px) {
